@@ -155,8 +155,8 @@ namespace ShopTARpe25.RealEstateTest
         [Fact]
         public async Task Should_UpdateAndCreateRealEstate()
         {
-            RealEstateDto dto = Ankeet_KusAndemedOnNullCreate();
-            RealEstateDto nullDto = Ankeet_KusAndemedOnNullUpdate();
+            RealEstateDto dto = MockNullRealEstateDataCreate();
+            RealEstateDto nullDto = MockNullRealEstateData();
 
             var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
             var result = await Svc<IRealEstateServices>().Update(nullDto);
@@ -168,7 +168,35 @@ namespace ShopTARpe25.RealEstateTest
 
         }
 
-        private RealEstateDto Ankeet_KusAndemedOnNullCreate()
+        [Fact]
+        public async Task ShouldCreateData_CreateRealEstateWithNegativeArea_WhenAreaIsnegative()
+        {
+            //Arrage
+            RealEstateDto negativedto = MockRealEstateNegativeData();
+
+            //Act
+            var NegativeRealEstate = await Svc<IRealEstateServices>().Create(negativedto);
+
+            //Assert
+            Assert.NotEqual(NegativeRealEstate.Area, NegativeRealEstate.Area);
+        }
+
+        private RealEstateDto MockRealEstateNegativeData()
+        {
+            return new RealEstateDto
+            {
+                Area = -1,
+                Address = "Turkey ",
+                RoomNumber = -40,
+                BuildingType = "Rixos Hotells",
+                CreatedAt = DateTime.UtcNow,
+                ModifiedAt = DateTime.UtcNow,
+            };
+        }
+
+
+
+        private RealEstateDto MockNullRealEstateDataCreate()
         {
             return new RealEstateDto
             {
@@ -182,7 +210,8 @@ namespace ShopTARpe25.RealEstateTest
         }
 
 
-        private RealEstateDto Ankeet_KusAndemedOnNullUpdate()
+
+        private RealEstateDto MockNullRealEstateData()
         {
             return new RealEstateDto
             {
@@ -194,12 +223,6 @@ namespace ShopTARpe25.RealEstateTest
                 ModifiedAt = null,
             };
         }
-
-
-
-
-
-
 
         private RealEstateDto MockRealEstateData2()
         {
