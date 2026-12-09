@@ -434,5 +434,101 @@ namespace ShopTARpe25.RealEstateTest
             };
         } 
         
+        //Kasutada Theory, kaks InlineData: Tartu, 2 ; Tallinn, 4
+        //should_NotFindRealEstate_AfterDelete
+        [Theory]
+        [InlineData("Tallinn", 4)]
+        [InlineData("Tartu", 2)]
+        public async Task Should_NotFindRealEstate_AfterDelete(
+            string address,
+            int roomNumber)
+        {
+            //arrange
+            var created = await Svc<IRealEstateServices>().Create(
+                new RealEstateDto
+                {
+                    Area = 75.0,
+                    RoomNumber = roomNumber,
+                    Address = address,
+                    BuildingType = "House"
+                });
+
+            //act
+            await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+            var result = await Svc<IRealEstateServices>().DetailAsync((Guid)created.Id);
+
+            //Assert
+            Assert.Null(result);
+        }
+
+        //Theory
+        //Uuendamisel salvestatakse uued väärtused
+        [Theory]
+        [InlineData("Pärnu", 3, 90.0)]
+        [InlineData("Viljandi", 5, 140.0)]
+        public async Task Should_NotFindRealEstate_AfterUpdate(
+            string newAddress,
+            int newRoomNumber,
+            int newArea)
+        {
+            //arrange
+            var Created = await Svc<IRealEstateServices>().Create(
+                new RealEstateDto
+                {
+                    Area = 75.0,
+                    RoomNumber = 1,
+                    Address = "Tallinn",
+                    BuildingType = "Apartament"
+                });
+
+            var updateDto = new RealEstateDto
+            {
+                //Id = Created.Id,
+                Area = newArea,
+                RoomNumber = newRoomNumber,
+                Address = newAddress,
+                BuildingType = "House",
+                CreatedAt = Created.CreatedAt
+            };
+
+            //act
+            var update = await Svc<IRealEstateServices>().Update(updateDto);
+
+            //Assert
+            //Assert.Equal(Created.Id, update.Id);
+            Assert.Equal(newAddress, update.Address);
+            Assert.Equal(newRoomNumber, update.RoomNumber);
+            Assert.Equal(newArea, update.Area);
+        }
+
+        //Theory
+        //Kustutamisel tagastatakse kustutatud kinnisvara
+        [Theory]
+        [InlineData("Haapsalu", 2)]
+        [InlineData("Rakvere", 4)]
+        public async Task Should_ReturnDeleteRealEstate_WhenDeleteById(
+            string address,
+            int roomNumber)
+
+        {
+            // Arrange
+            var created = await Svc<IRealEstateServices>().Create(
+                new RealEstateDto
+                {
+                    Area = 75.0,
+                    RoomNumber = roomNumber,
+                    Address = address,
+                    BuildingType = "House"
+                });
+
+            // Act
+            var delete = await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+
+            // Assert
+            Assert.NotNull(delete);
+            Assert.Equal(created.Id, delete.Id);
+            Assert.Equal(roomNumber, delete.RoomNumber);
+            Assert.Equal(address, delete.Address);
+        }
     }
 }
