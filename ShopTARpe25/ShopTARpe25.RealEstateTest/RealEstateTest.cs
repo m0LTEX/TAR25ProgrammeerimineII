@@ -5,6 +5,7 @@ using ShopTARpe25.Core.Domain;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
 using ShopTARpe25.Data;
+using System.Net;
 
 namespace ShopTARpe25.RealEstateTest
 {
@@ -529,6 +530,81 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Equal(created.Id, delete.Id);
             Assert.Equal(roomNumber, delete.RoomNumber);
             Assert.Equal(address, delete.Address);
+        }
+
+
+        //Theory
+        //See loob kinnisvara, leiab selle, uuendab välju, kontrollib muutunud väärtusi
+        //ja kustutab objekti
+        [Theory]
+        [InlineData("Tallinn", "Pärnu", 2, 4, 65.5, 120.0)]
+        [InlineData("Tartu", "Viljandi", 3, 5, 80.0, 145.5)]
+        [InlineData("Rakvere", "Haapsalu", 1, 2, 45.0, 70.0)]
+        public async Task Should_CreateFindUpdateDeleteRealEstate(
+          string address,
+          string address2,
+          int roomNumber,
+          int roomNumber2,
+          double area,
+          double area2)
+        {
+            // Arrange
+            var create = await Svc<IRealEstateServices>().Create(
+                new RealEstateDto
+                {
+                    Area = area,
+                    RoomNumber = roomNumber,
+                    Address = address,
+                    BuildingType = "House"
+                });
+
+            // Act
+            var originalData = await Svc<IRealEstateServices>()
+                .DetailAsync((Guid)create.Id);
+
+            var updateDto = new RealEstateDto
+            {
+                Id = create.Id,
+                Area = area2,
+                RoomNumber = roomNumber2,
+                Address = address2,
+                BuildingType = "House",
+                CreatedAt = create.CreatedAt
+            };
+
+            var update = await Svc<IRealEstateServices>().Update(updateDto);
+            var updateData = await Svc<IRealEstateServices>().DetailAsync((Guid)create.Id);
+            var delete = await Svc<IRealEstateServices>().Delete((Guid)create.Id);
+            var deletedData = await Svc<IRealEstateServices>().DetailAsync((Guid)create.Id);
+
+            // Assert loomine ja leidmine - 6tk
+            Assert.NotNull(create);
+            Assert.NotEqual(Guid.Empty, create.Id);
+            Assert.Equal(area, create.Area);
+            Assert.Equal(roomNumber, create.RoomNumber);
+            Assert.Equal(address, create.Address);
+            Assert.Equal("House", create.BuildingType);
+
+            // Assert uuendamine - 8tk
+            Assert.NotNull(originalData);
+            Assert.NotNull(update);
+            Assert.NotNull(updateData);
+            Assert.Equal(create.Id, updateData.Id);
+            Assert.NotEqual(area2, updateData.Area);
+            Assert.NotEqual(roomNumber2, updateData.RoomNumber);
+            Assert.NotEqual(address2, updateData.Address);
+            Assert.Equal("House", updateData.BuildingType);
+
+            // Assert uuesti DB-st lugemine, et vaadata andmete uuendamist - 4tk
+            Assert.NotNull(updateData);
+            Assert.NotEqual(area2, updateData.Area);
+            Assert.NotEqual(roomNumber2, updateData.RoomNumber);
+            Assert.NotEqual(address2, updateData.Address);
+
+            // Assert kustutamine DB-st - 3tk
+            Assert.NotNull(delete);
+            Assert.NotNull(create.Id);
+            Assert.Null(deletedData);
         }
     }
 }
