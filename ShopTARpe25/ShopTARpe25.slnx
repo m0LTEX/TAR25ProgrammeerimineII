@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="LibraryTest/LibraryTest.csproj" Id="9a2b2080-e336-459d-b719-c386e62b0353" />
   <Project Path="ShopTARpe25.ApplicationServices/ShopTARpe25.ApplicationServices.csproj" />
   <Project Path="ShopTARpe25.Core/ShopTARpe25.Core.csproj" />
   <Project Path="ShopTARpe25.Data/ShopTARpe25.Data.csproj" />
